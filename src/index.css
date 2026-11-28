@@ -85,3 +85,11 @@ button:disabled {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
