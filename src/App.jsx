@@ -1,5 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MovieCard from './MovieCard';
+
+
+const HISTORY_KEY = 'movie-search-history';
+const HISTORY_LIMIT = 5;
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, HISTORY_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
 
 function App() {
   const [query, setQuery] = useState('');
@@ -14,6 +28,12 @@ function App() {
 
     const [yearFrom, setYearFrom] = useState('');
     const [yearTo, setYearTo] = useState('');
+
+    const [history, setHistory] = useState(loadHistory);
+
+    useEffect(() => {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }, [history]);
 
     const fetchMovies = async (query, p = 1) => {
     setStatus('loading');
@@ -53,6 +73,19 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const addToHistory = (q) => {
+    setHistory(prev =>
+      [q, ...prev.filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, HISTORY_LIMIT)
+    );
+  };
+
+  const runSearch = (q) => {
+    const trimmed = q.trim();
+    if (trimmed) addToHistory(trimmed);
+    setQuery(q);
+    fetchMovies(q, 1);
+  };
+
   const from = yearFrom === '' ? null : Number(yearFrom);
   const to = yearTo === '' ? null : Number(yearTo);
   const rangeError = from !== null && to !== null && from > to;
@@ -70,9 +103,21 @@ function App() {
   return (
     <div>
       <input value={query} onChange={e => setQuery(e.target.value)} />
-      <button onClick={() => fetchMovies(query, 1)} disabled={status === 'loading'}>
+      <button onClick={() => runSearch(query)} disabled={status === 'loading'}>
         Найти
       </button>
+
+        {history.length > 0 && (
+        <div className="history">
+          <span>Недавние запросы:</span>
+          {history.map(h => (
+            <button key={h} onClick={() => runSearch(h)} disabled={status === 'loading'}>
+              {h}
+            </button>
+          ))}
+          <button onClick={() => setHistory([])}>Очистить</button>
+        </div>
+        )}
 
         <div className="year-filter">
         <span>Год выпуска:</span>
