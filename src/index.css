@@ -93,3 +93,15 @@ button:disabled {
   gap: 16px;
   margin-top: 24px;
 }
+
+.year-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.year-filter input {
+  width: 90px;
+}

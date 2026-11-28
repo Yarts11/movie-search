@@ -12,6 +12,9 @@ function App() {
 
   const totalPages = Math.ceil(totalResults / 10);
 
+    const [yearFrom, setYearFrom] = useState('');
+    const [yearTo, setYearTo] = useState('');
+
     const fetchMovies = async (query, p = 1) => {
     setStatus('loading');
     setError(null);
@@ -50,12 +53,39 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const from = yearFrom === '' ? null : Number(yearFrom);
+  const to = yearTo === '' ? null : Number(yearTo);
+  const rangeError = from !== null && to !== null && from > to;
+
+  const filteredMovies = rangeError
+    ? movies
+    : movies.filter(movie => {
+        const year = parseInt(movie.Year, 10);
+        if (Number.isNaN(year)) return true;
+        if (from !== null && year < from) return false;
+        if (to !== null && year > to) return false;
+        return true;
+      });
+
   return (
     <div>
       <input value={query} onChange={e => setQuery(e.target.value)} />
       <button onClick={() => fetchMovies(query, 1)} disabled={status === 'loading'}>
         Найти
       </button>
+
+        <div className="year-filter">
+        <span>Год выпуска:</span>
+        <label>
+          от{' '}
+          <input type="number" value={yearFrom} onChange={e => setYearFrom(e.target.value)} placeholder="1990" />
+        </label>
+        <label>
+          до{' '}
+          <input type="number" value={yearTo} onChange={e => setYearTo(e.target.value)} placeholder="2024" />
+        </label>
+      </div>
+      {rangeError && <p className="error">Год «от» не может быть больше года «до»</p>}
 
       {status === 'idle' && (
         <p>Введите название фильма и нажмите «Найти».</p>
@@ -73,14 +103,18 @@ function App() {
         <p>Ничего не найдено по вашему запросу.</p>
       )}
 
-      {status === 'success' && movies.length > 0 && (
+      {status === 'success' && movies.length > 0 && filteredMovies.length === 0 && (
+        <p>На этой странице нет фильмов в выбранном диапазоне лет.</p>
+      )}
+
+      {status === 'success' && filteredMovies.length > 0 && (
         <div className="movie-list">
-          {movies.map(movie => (
+          {filteredMovies.map(movie => (
             <MovieCard key={movie.imdbID} movie={movie} />
           ))}
         </div>
       )}
-            {status === 'success' && totalPages > 1 && (
+        {status === 'success' && totalPages > 1 && (
         <div className="pagination">
           <button onClick={() => handlePageChange(page - 1)} disabled={page <= 1}>
             ← Предыдущая
