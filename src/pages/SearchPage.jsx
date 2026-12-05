@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
 import MovieCard from '../components/MovieCard';
 
 const API_KEY = import.meta.env.VITE_OMDB_API_KEY;
 
 function SearchPage() {
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlQuery = searchParams.get('q') || '';
+  const [query, setQuery] = useState(urlQuery);
+
   const [movies, setMovies] = useState([]);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState(null);
@@ -37,10 +42,14 @@ function SearchPage() {
     }
   };
 
+    useEffect(() => {
+    if (urlQuery) fetchMovies(urlQuery);
+  }, [urlQuery]);
+
   return (
     <div>
       <input value={query} onChange={e => setQuery(e.target.value)} />
-      <button onClick={() => fetchMovies(query)} disabled={status === 'loading'}>
+      <button onClick={() => setSearchParams({ q: query })} disabled={status === 'loading'}>
         Найти
       </button>
 
