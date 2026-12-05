@@ -86,30 +86,25 @@ button:disabled {
   to { transform: rotate(360deg); }
 }
 
-.pagination {
+.navbar {
   display: flex;
-  justify-content: center;
-  align-items: center;
   gap: 16px;
-  margin-top: 24px;
+  margin-bottom: 24px;
 }
 
-.year-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin: 16px 0;
+.navbar a {
+  text-decoration: none;
+  color: #4b5563;
+  padding: 6px 12px;
+  border-radius: 4px;
 }
 
-.year-filter input {
-  width: 90px;
+.navbar a.active {
+  background: #2563eb;
+  color: #fff;
 }
 
-.history {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0;
+.movie-card a {
+  color: inherit;
+  text-decoration: none;
 }
